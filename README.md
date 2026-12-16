@@ -39,9 +39,9 @@ flowchart TB
 ## Requirements
 
 - The Buzz desktop app, version 0.7.0-preview.243.1 (see "Compatibility").
-- `dsh` (verified with 0.2.1-rc.2) with its `buzz` profile and a provider set
-  up in it: see "The `buzz` profile". Check it in a terminal:
-  `dsh --profile buzz --help`.
+- `dsh` (verified with `0.2.1-rc.2`; `dsh-acp-buzz` is also verified with
+  `0.3.0-rc.2`, see "The `buzz` profile") with its `buzz` profile and a
+  provider set up in it. Check it in a terminal: `dsh --profile buzz --help`.
 - `dsh` and `node` on the app's search path. A macOS app does not read your
   shell profile. Buzz searches the Homebrew folders and `~/.local/bin`. If
   `dsh` comes from a version manager, link it, for example:
@@ -89,8 +89,10 @@ scripts/setup-buzz-profile
 ```
 
 The script refuses to run when the profile exists. It adds
-[`@sagmans/dsh-auto-compact`](https://github.com/sagmans/dsh-auto-compact), so
-sessions condense near 250000 tokens. To change that value, edit
+[`@sagmans/dsh-auto-compact`](https://github.com/sagmans/dsh-auto-compact)
+(currently pinned to `0.2.1` for the `0.2.x` line; on `dsh 0.3.0-rc.2`, install
+or link `@sagmans/dsh-auto-compact@0.4.0` instead), so sessions condense near
+250000 tokens. To change that value, edit
 `thresholdTokens` on the `auto-compact` row of the profile's patch. It also
 copies the `llm-pi-ai` provider rows from the `desktop` profile, when that
 profile exists, so Buzz offers the same models as the desktop app. After the

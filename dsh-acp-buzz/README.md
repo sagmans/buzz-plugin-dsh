@@ -101,9 +101,12 @@ without a model call has no `usage`.
 
 ## Add it to a dsh profile
 
-`scripts/setup-buzz-profile` does these steps for the `buzz` profile. On another
-profile, do them by hand. The bundle needs a profile with the
-`@deepseek-ai/dsh-acp-app` bundle. It was verified with dsh 0.2.1-rc.2.
+`scripts/setup-buzz-profile` sets up the `buzz` profile on the `0.2.x` line
+(it pins `@sagmans/dsh-auto-compact@0.2.1`; on `0.3.0-rc.2`, install or link a
+`0.3.0`-compatible `@sagmans/dsh-auto-compact` such as `0.4.0`). On another
+profile, add this bundle by hand. It needs a profile with the
+`@deepseek-ai/dsh-acp-app` bundle and was verified with dsh `0.2.1-rc.2` and
+`0.3.0-rc.2`.
 
 The bundle turns off three uploads in the profile: `session-log-deepseek`,
 `plugin-package-inventory-deepseek` and `session-telemetry-otel`. Add the bundle
