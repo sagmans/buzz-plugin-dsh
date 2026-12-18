@@ -208,6 +208,13 @@ require_node() {
 		fail "node prerequisite failed"
 }
 
+# Require pnpm at the verified version floor before lockfile install or audit runs.
+require_pnpm() {
+	run_step 'pnpm version' "$LOCAL_TIMEOUT_SECONDS" \
+		require_tool "$CHECK" pnpm "$PNPM_MIN_VERSION" 'install pnpm (mise install, see mise.toml)' pnpm --version ||
+		fail "pnpm prerequisite failed"
+}
+
 # Every JS file must parse, so neither a contributor nor the hooks meet a
 # syntax error that a reviewer missed. TypeScript is judged by the type check.
 check_js_syntax() {
@@ -328,11 +335,14 @@ check_private_data() {
 		[ "$rc" -le 1 ] || fail "private-data scan failed for pattern '$pattern' (grep exit $rc)"
 		hits=''
 		if [ -n "$raw" ]; then
-			hits="$(awk -v allowed="$PRIVATE_ALLOWED_RE" '{
-				match_text = $0
-				sub(/^[^:]*:[0-9]+:/, "", match_text)
-				if (match_text !~ allowed) print
-			}' <<<"$raw")"
+			hits="$(PRIVATE_ALLOWED_RE="$PRIVATE_ALLOWED_RE" awk '
+				BEGIN { allowed = ENVIRON["PRIVATE_ALLOWED_RE"] }
+				{
+					match_text = $0
+					sub(/^[^:]*:[0-9]+:/, "", match_text)
+					if (match_text !~ allowed) print
+				}
+			' <<<"$raw")"
 		fi
 		if [ -n "$hits" ]; then
 			echo >&2 "❌ $CHECK: private-data pattern '$pattern' matched:"
@@ -349,9 +359,7 @@ check_private_data() {
 # install script runs.
 install_packages() {
 	has_file "$LOCKFILE" || return 0
-	run_step 'pnpm version' "$LOCAL_TIMEOUT_SECONDS" \
-		require_tool "$CHECK" pnpm "$PNPM_MIN_VERSION" 'install pnpm (mise install, see mise.toml)' pnpm --version ||
-		fail "pnpm prerequisite failed"
+	require_pnpm
 	run_step 'pnpm install' "$PNPM_INSTALL_TIMEOUT_SECONDS" \
 		pnpm install --frozen-lockfile --ignore-scripts --reporter=silent ||
 		fail "cannot install the packages from $LOCKFILE"
@@ -360,9 +368,7 @@ install_packages() {
 # Audit pinned lockfile dependencies against the npm advisory registry.
 check_pnpm_audit() {
 	has_file "$LOCKFILE" || return 0
-	run_step 'pnpm version' "$LOCAL_TIMEOUT_SECONDS" \
-		require_tool "$CHECK" pnpm "$PNPM_MIN_VERSION" 'install pnpm (mise install, see mise.toml)' pnpm --version ||
-		fail "pnpm prerequisite failed"
+	require_pnpm
 	run_step 'pnpm audit' "$PNPM_AUDIT_TIMEOUT_SECONDS" \
 		pnpm audit --audit-level high --config.offline=false --config.audit=true ||
 		fail "pnpm audit found high or critical vulnerabilities (or failed to query advisories)"
